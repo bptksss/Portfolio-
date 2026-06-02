@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Directeur Artistique</title>
+<link rel="icon" type="image/png" href="favicon.ico">
+<style>
+/* ============================================================
+   VARIABLES GLOBALES — modifie ici le fond d'écran et les couleurs
+   ============================================================ */
+:root {
+  /* 🖼️ FOND D'ÉCRAN — remplace l'url par ton image */
+  --wallpaper: url("assets/images/wallpaper.JPG");
+  --wallpaper-fallback: linear-gradient(135deg, #1a1a2e 0%, #16213e 30%, #0f3460 60%, #533483 100%);
+
+  --window-bg: rgba(255, 255, 255, 0.82);
+  --window-blur: blur(22px);
+  --window-radius: 16px;
+  --window-shadow: 0 32px 80px rgba(0,0,0,0.38), 0 8px 24px rgba(0,0,0,0.22), 0 0 0 0.5px rgba(0,0,0,0.12);
+
+  --dock-bg: rgba(255, 255, 255, 0.100);
+  --dock-blur: blur(28px);
+  --dock-border: rgba(255, 255, 255, 0.300);
+
+  --titlebar-height: 44px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  user-select: none;
+  background: var(--wallpaper-fallback);
+}
+
+/* ============================================================
+   FOND D'ÉCRAN
+   ============================================================ */
+#desktop {
+  position: fixed;
+  inset: 0;
+  background-image: var(--wallpaper);
+  background-size: cover;
+  background-position: center;
+  background-color: #1a1a2e;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ============================================================
+   HEURE EN HAUT À DROITE
+   ============================================================ */
+#clock {
+  position: fixed;
+  top: 14px;
+  right: 20px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.6);
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* ============================================================
+   ZONE DES DOSSIERS SUR LE BUREAU
+   ============================================================ */
+#folders-area {
+  position: absolute;
+  inset: 0;
+  bottom: 110px;
+}
+
+/* ============================================================
+   DOSSIERS
+   ============================================================ */
+.folder {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 88px;
+  cursor: default;
+  padding: 6px 4px;
+  border-radius: 10px;
+  transition: background 0.15s;
+}
+
+.folder:hover .folder-icon-wrap {
+  transform: scale(1.05);
+}
+
+.folder.selected {
+  background: rgba(255,255,255,0.18);
+}
+
+.folder-icon-wrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  transition: transform 0.15s cubic-bezier(.34,1.56,.64,1);
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.28));
+}
+
+.folder-icon-wrap svg {
+  width: 100%;
+  height: 100%;
+}
+
+.folder-custom-icon {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  display: block;
+}
+
+.folder-label {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.7);
+  line-height: 1.35;
+  max-width: 82px;
+  word-break: break-word;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.folder.selected .folder-label {
+  background: rgba(10,110,255,0.75);
+  color: #fff;
+}
+
+/* ============================================================
+   FENÊTRES
+   ============================================================ */
+.window {
+  position: fixed;
+  background: var(--window-bg);
+  backdrop-filter: var(--window-blur);
+  -webkit-backdrop-filter: var(--window-blur);
+  border-radius: var(--window-radius);
+  box-shadow: var(--window-shadow);
+  border: 0.5px solid rgba(255,255,255,0.45);
+  min-width: 360px;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: center top;
+  animation: windowOpen 0.22s cubic-bezier(.34,1.2,.64,1);
+  z-index: 100;
+}
+
+@keyframes windowOpen {
+  from { opacity: 0; transform: scale(0.88) translateY(12px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.window.minimized {
+  animation: windowMinimize 0.3s cubic-bezier(.4,0,.2,1) forwards;
+}
+
+@keyframes windowMinimize {
+  to { opacity: 0; transform: scale(0.6) translateY(60px); }
+}
+
+.window-titlebar {
+  height: var(--titlebar-height);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  background: rgba(240,240,240,0.65);
+  backdrop-filter: blur(8px);
+  border-bottom: 0.5px solid rgba(0,0,0,0.1);
+  cursor: grab;
+  flex-shrink: 0;
+  gap: 8px;
+  border-radius: var(--window-radius) var(--window-radius) 0 0;
+}
+
+.window-titlebar:active { cursor: grabbing; }
+
+.window-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.wbtn {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  transition: filter 0.12s;
+  position: relative;
+  flex-shrink: 0;
+}
+.wbtn:hover { filter: brightness(0.82); }
+
+.wbtn-close  { background: #ff5f57; }
+.wbtn-min    { background: #ffbd2e; }
+.wbtn-max    { background: #28c840; }
+
+.window-title {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  padding-right: 55px;
+}
+
+.window-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+  transform-style: preserve-3d;
+}
+.window-body::-webkit-scrollbar { width: 7px; }
+.window-body::-webkit-scrollbar-track { background: transparent; }
+.window-body::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 4px; }
+
+/* ============================================================
+   CONTENU DES FENÊTRES PROJET
+   ============================================================ */
+.project-hero {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+}
+
+.project-hero-placeholder {
+  width: 100%;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  color: rgba(255,255,255,0.6);
+}
+
+.project-content {
+  padding: 24px 28px 28px;
+}
+
+.project-category {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #0a6eff;
+  margin-bottom: 8px;
+}
+
+.project-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 12px;
+  line-height: 1.2;
+}
+
+.project-desc {
+  font-size: 13.5px;
+  color: #555;
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+
+.project-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.btn-action {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all 0.15s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-primary {
+  background: #0a6eff;
+  color: #fff;
+}
+.btn-primary:hover { background: #0058d6; transform: translateY(-1px); }
+
+.btn-secondary {
+  background: rgba(0,0,0,0.07);
+  color: #333;
+}
+.btn-secondary:hover { background: rgba(0,0,0,0.12); transform: translateY(-1px); }
+
+.project-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.gallery-item {
+  aspect-ratio: 16/10;
+  border-radius: 8px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f0f0f0, #ddd);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #aaa;
+  font-size: 12px;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ============================================================
+   FENÊTRES APP
+   ============================================================ */
+.app-window-body {
+  padding: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-window-header {
+  padding: 20px 24px 16px;
+  flex-shrink: 0;
+}
+
+.app-window-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 4px;
+}
+
+.app-window-header p {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.6;
+}
+
+.app-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.app-grid::-webkit-scrollbar { width: 7px; }
+.app-grid::-webkit-scrollbar-track { background: transparent; }
+.app-grid::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 4px; }
+
+.app-card {
+  background: rgba(0,0,0,0.04);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+  flex-shrink: 0;
+}
+
+.app-card:hover {
+  background: rgba(0,0,0,0.08);
+  transform: translateY(-2px);
+}
+
+.app-card-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 0;
+  margin: 0;
+}
+
+.app-card-icon {
+  font-size: 36px;
+  padding: 28px;
+  text-align: center;
+  display: block;
+}
+
+.app-card-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #222;
+  padding: 10px 14px 12px;
+}
+
+.cv-iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  border: none;
+  display: block;
+}
+
+/* ============================================================
+   FENÊTRE CORBEILLE
+   ============================================================ */
+.trash-window-body {
+  padding: 24px;
+  min-height: 300px;
+}
+
+.trash-window-body h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111;
+  margin-bottom: 4px;
+}
+
+.trash-window-body .trash-sub {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 20px;
+}
+
+.trash-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+  min-height: 80px;
+}
+
+.trash-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(0,0,0,0.04);
+  border-radius: 10px;
+  font-size: 13px;
+  color: #333;
+}
+
+.trash-empty-msg {
+  color: #aaa;
+  font-size: 13px;
+  text-align: center;
+  padding: 30px 0;
+}
+
+.btn-restore {
+  padding: 9px 20px;
+  border-radius: 20px;
+  border: none;
+  background: #0a6eff;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: background 0.15s;
+}
+.btn-restore:hover { background: #0058d6; }
+
+/* ============================================================
+   DOCK
+   ============================================================ */
+#dock {
+  position: fixed;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--dock-bg);
+  backdrop-filter: var(--dock-blur);
+  -webkit-backdrop-filter: var(--dock-blur);
+  border: 0px solid var(--dock-border);
+  border-radius: 18px;
+  box-shadow: 0 6px 28px rgba(0,0,0,0.25), 0 2px 6px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.45);
+  padding: 5px 12px;
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  z-index: 9000;
+}
+
+.dock-separator {
+  width: 1px;
+  height: 32px;
+  background: rgba(255,255,255,0.3);
+  margin: 0 2px;
+  align-self: center;
+}
+
+.dock-icon {
+  position: relative;
+  bottom: -2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* Animation du dock désactivée */
+.dock-icon:hover {
+  transform: none;
+}
+
+.dock-icon:hover .dock-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
+
+.dock-icon-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+
+.dock-icon:hover .dock-icon-img {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.22);
+}
+
+.dock-custom-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.icon-ps      { background: transparent; }
+.icon-ai      { background: transparent; }
+.icon-id      { background: transparent; }
+.icon-preview { background: transparent; }
+.icon-trash {
+  background: transparent;
+  box-shadow: none !important;
+  border-radius: 0;
+}
+
+#trash-btn .dock-icon-img {
+  box-shadow: none !important;
+  border-radius: 0;
+  background: transparent;
+}
+
+#trash-btn:hover .dock-icon-img {
+  box-shadow: none !important;
+}
+
+.dock-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+  background: rgba(30,30,30,0.88);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.dock-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.7);
+  margin-top: 2px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.dock-icon.active .dock-dot { opacity: 1; }
+
+#dock.trash-hover #trash-btn .dock-icon-img {
+  box-shadow: 0 0 0 3px rgba(255,60,60,0.6), 0 4px 16px rgba(255,0,0,0.3);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  #folders-area {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: flex-start;
+    gap: 18px;
+    padding: 20px 10px 120px;
+    overflow-y: auto;
+  }
+  .folder {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+  }
+  .window {
+    width: 95vw !important;
+    height: 80vh !important;
+    left: 2.5vw !important;
+    top: 8vh !important;
+  }
+  #dock { gap: 6px; padding: 6px 10px; }
+  .dock-icon-img { width: 46px; height: 46px; }
+}
+
+/* ============================================================
+   CARROUSEL
+   ============================================================ */
+.carousel-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.carousel-header {
+  padding: 20px 24px 14px;
+  flex-shrink: 0;
+}
+
+.carousel-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 4px;
+}
+
+.carousel-header p {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.6;
+}
+
+.carousel-stage {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: #f0f0f0;
+}
+
+.carousel-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+}
+
+.carousel-slide {
+  flex-shrink: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8e8e8;
+}
+
+.carousel-slide img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 4px;
+}
+
+.carousel-slide-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #aaa;
+}
+
+.carousel-nav {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 24px;
+  background: rgba(248,248,248,0.9);
+  border-top: 0.5px solid rgba(0,0,0,0.08);
+}
+
+.carousel-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0,0,0,0.08);
+  color: #333;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  font-family: var(--font);
+}
+
+.carousel-btn:hover { background: rgba(0,0,0,0.15); }
+.carousel-btn:disabled { opacity: 0.3; cursor: default; }
+
+.carousel-counter {
+  font-size: 13px;
+  font-weight: 500;
+  color: #555;
+  min-width: 60px;
+  text-align: center;
+}
+
+.carousel-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.carousel-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.18);
+  transition: background 0.2s, transform 0.2s;
+  cursor: pointer;
+}
+
+.carousel-dot.active {
+  background: #0a6eff;
+  transform: scale(1.3);
+}
+
+/* ============================================================
+   CARROUSEL PLAT
+   ============================================================ */
+.fan-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #f5f5f5;
+  overflow: hidden;
+}
+
+.fan-stage {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.fan-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.fan-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: none;
+  will-change: transform, opacity;
+}
+
+.fan-card img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.14), 0 2px 8px rgba(0,0,0,0.08);
+  pointer-events: none;
+  object-fit: contain;
+}
+
+.fan-card-placeholder {
+  width: 280px;
+  height: 200px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #e0e0e0;
+  color: #999;
+  font-size: 13px;
+  font-family: var(--font);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+
+.fan-card-placeholder span:first-child {
+  font-size: 36px;
+}
+
+.fan-label {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(0,0,0,0.55);
+  letter-spacing: 0.02em;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.fan-card.is-active .fan-label {
+  opacity: 1;
+}
+
+.fan-label-sub { display: none; }
+
+/* Navigation */
+.fan-nav {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 24px;
+  background: rgba(245,245,245,0.95);
+  border-top: 0.5px solid rgba(0,0,0,0.08);
+}
+
+.fan-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(0,0,0,0.1);
+  background: rgba(255,255,255,0.9);
+  color: rgba(0,0,0,0.7);
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, transform 0.15s;
+  font-family: var(--font);
+  line-height: 1;
+}
+
+.fan-btn:hover {
+  background: #fff;
+  transform: scale(1.1);
+}
+
+.fan-dots {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.fan-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.18);
+  cursor: pointer;
+  transition: background 0.25s, transform 0.25s;
+}
+
+.fan-dot.active {
+  background: rgba(0,0,0,0.7);
+  transform: scale(1.4);
+}
+
+.fan-counter {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(0,0,0,0.4);
+  letter-spacing: 0.12em;
+  min-width: 44px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   VIEWER INDESIGN — SCROLL SNAP
+   ============================================================ */
+.indesign-viewer {
+  position: relative;
+  height: 100%;
+  background: #f5f5f5;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+.indesign-page {
+  min-height: 100%;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 34px;
+}
+
+.indesign-page img {
+  max-width: 100%;
+  max-height: calc(100vh - 120px);
+  object-fit: contain;
+  display: block;
+  border-radius: 8px;
+  box-shadow: 0 16px 45px rgba(0,0,0,0.16), 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 20;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgba(0,0,0,0.45);
+  background: rgba(255,255,255,0.62);
+  backdrop-filter: blur(12px);
+  padding: 7px 12px;
+  border-radius: 999px;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.scroll-hint.hidden {
+  opacity: 0;
+}
+
+.fan-scroll-card {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  border-radius: 8px;
+}
+
+.fan-scroll-card::-webkit-scrollbar {
+  display: none;
+}
+
+.fan-scroll-page {
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fan-scroll-page img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.14);
+}
+
+.fan-card .scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 36px;
+  transform: translateX(-50%);
+  z-index: 20;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: rgba(0,0,0,0.45);
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(12px);
+  padding: 6px 11px;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.fan-card.is-active.has-scroll .scroll-hint {
+  opacity: 1;
+}
+
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     BUREAU
+     ============================================================ -->
+<div id="desktop">
+  <div id="clock"></div>
+  <div id="folders-area"></div>
+</div>
+
+<!-- ============================================================
+     DOCK
+     ============================================================ -->
+<div id="dock">
+
+  <div class="dock-icon" id="dock-ps" onclick="openAppWindow('ps')">
+    <div class="dock-icon-img icon-ps">
+      <img class="dock-custom-icon" src="assets/images/icons/photoshop.png" alt="Photoshop">
+    </div>
+    <div class="dock-tooltip">Photoshop</div>
+    <div class="dock-dot"></div>
+  </div>
+
+  <div class="dock-icon" id="dock-ai" onclick="openAppWindow('ai')">
+    <div class="dock-icon-img icon-ai">
+      <img class="dock-custom-icon" src="assets/images/icons/illustrator.png" alt="Illustrator">
+    </div>
+    <div class="dock-tooltip">Illustrator</div>
+    <div class="dock-dot"></div>
+  </div>
+
+  <div class="dock-icon" id="dock-id" onclick="openAppWindow('id')">
+    <div class="dock-icon-img icon-id">
+      <img class="dock-custom-icon" src="assets/images/icons/indesign.png" alt="InDesign">
+    </div>
+    <div class="dock-tooltip">InDesign</div>
+    <div class="dock-dot"></div>
+  </div>
+
+  <div class="dock-separator"></div>
+
+  <div class="dock-icon" id="dock-preview" onclick="openAppWindow('preview')">
+    <div class="dock-icon-img icon-preview">
+      <img class="dock-custom-icon" src="assets/images/icons/preview.png" alt="Aperçu">
+    </div>
+    <div class="dock-tooltip">Aperçu — CV</div>
+    <div class="dock-dot"></div>
+  </div>
+
+  <div class="dock-separator"></div>
+
+  <div class="dock-icon" id="trash-btn" onclick="openTrashWindow()">
+    <div class="dock-icon-img icon-trash" id="trash-icon">
+      <img class="dock-custom-icon" id="trash-img" src="assets/images/icons/trash-empty.png" alt="Corbeille">
+    </div>
+    <div class="dock-tooltip">Corbeille</div>
+    <div class="dock-dot"></div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   📁 CHEMINS DES ICÔNES
+   ➡️ Tu peux modifier les fichiers ici
+   ============================================================ */
+const defaultFolderIcon = 'assets/images/icons/folder.png';
+const trashEmptyIcon = 'assets/images/icons/trash-empty.png';
+const trashFullIcon = 'assets/images/icons/trash-full.png';
+
+/* ============================================================
+   📁 DONNÉES DES PROJETS
+   ➡️ iconImage permet de changer l'icône de chaque dossier
+   ============================================================ */
+const projects = [
+  {
+    id: 'programmes',
+    label: 'PROGRAMMES',
+    iconImage: 'assets/images/icons/programmes.png',
+    heroImage: 'assets/images/heroes/programmes-1.png',
+    heroGradient: 'linear-gradient(135deg, #0f0c29, #302b63, #24243e)',
+    heroEmoji: '#',
+    title: 'Programmes',
+    category: 'Direction Artistique · Print',
+    description: 'Conception graphique et direction artistique pour un flyer d\'une salle d\'évènement. Identité visuelle, typographie et impression.',
+    pdfUrl: 'assets/pdf/programmes.pdf',
+    figmaUrl: '#',
+    videoUrl: '#',
+    gallery: ['assets/projets/programmes/image-1.jpg', 'assets/projets/programmes/image-2.jpg', 'assets/projets/programmes/image-3.jpg', 'assets/projets/programmes/image-4.jpg']
+  },
+  {
+    id: 'double-tap',
+    label: 'DOUBLE TAP',
+    iconImage: 'assets/images/icons/double-tap.png',
+    heroImage: 'assets/images/heroes/double-tap.png',
+    heroGradient: 'linear-gradient(135deg, #fc4a1a, #f7b733)',
+    heroEmoji: '#',
+    title: 'Double Tap',
+    category: 'Direction Artistique · Identité vsuelle',
+    description: 'Identité visuelle et direction artistique pour un label de musique électronique. Création de logo et d\'affiches print',
+    pdfUrl: '#',
+    figmaUrl: '#',
+    videoUrl: '#',
+    gallery: ['assets/projets/double-tap/affiche-festival.jpg']
+  },
+  {
+    id: 'errance-kit',
+    label: 'ERRANCE KIT',
+    iconImage: 'assets/images/icons/errancekit.png',
+    heroImage: 'assets/images/heroes/errance-kit.png',
+    heroGradient: 'linear-gradient(135deg, #1a1a2e, #e94560)',
+    heroEmoji: '#',
+    title: 'Errance Kit',
+    category: 'Direction Artistique · Éditorial',
+    description: 'Kit de presse pour le studio de design Errance. Design éditorial et narration visuelle.',
+    pdfUrl: 'assets/pdf/errance-kit.pdf',
+    figmaUrl: '#',
+    videoUrl: '#',
+    gallery: ['assets/projets/errance-kit/image-1.jpg', 'assets/projets/errance-kit/image-2.jpg', 'assets/projets/errance-kit/image-3.jpg', 'assets/projets/errance-kit/image-4.jpg']
+  },
+  {
+    id: 'fanzine',
+    label: 'FANZINE',
+    iconImage: 'assets/images/icons/fanzine.png',
+    heroImage: 'assets/images/heroes/fanzine-1.png',
+    heroGradient: 'linear-gradient(135deg, #f7971e, #ffd200)',
+    heroEmoji: '#',
+    title: 'Fanzine',
+    category: 'Direction Artistique · Print',
+    description: 'Conception et production d\'un fanzine indépendant. Typographie, choix papier et direction de la mise en page.',
+    pdfUrl: '#',
+    figmaUrl: '#',
+    videoUrl: '#',
+    gallery: ['assets/projets/fanzine/image-6.jpg', 'assets/projets/fanzine/image-5.jpg', 'assets/projets/fanzine/image-4.jpg', 'assets/projets/fanzine/image-7.jpg']
+  },
+  {
+    id: 'temoin',
+    label: 'TÉMOIN',
+    iconImage: 'assets/images/icons/témoin.png',
+    heroImage: 'assets/images/heroes/témoin-3.png',
+    heroGradient: 'linear-gradient(135deg, #0f2027, #203a43, #2c5364)',
+    heroEmoji: '#',
+    title: 'Témoin',
+    category: 'Direction Artistique · Concept graphique',
+    description: 'Direction artistique d\'un projet visant à réduire le gaspillage alimentaire. Concept et identité graphique au service d\'une problématique.',
+    pdfUrl: 'assets/pdf/temoin.pdf',
+    figmaUrl: '#',
+    videoUrl: '#',
+    gallery: ['assets/projets/temoin/image-1.jpg', 'assets/projets/temoin/image-3.jpg']
+  },
+  {
+    id: 'typo-crea',
+    label: 'TYPO CRÉA',
+    iconImage: 'assets/images/icons/typo-créa.png',
+    heroImage: 'assets/images/heroes/typo-créa-1.png',
+    heroGradient: 'linear-gradient(135deg, #c94b4b, #4b134f)',
+    heroEmoji: '',
+    title: 'Typo Créa',
+    category: 'Direction Artistique · Typographie',
+    description: 'Expérimentation typographique et création de caractères. Design des formes des lettres.',
+    pdfUrl: '#',
+    figmaUrl: '#',
+    videoUrl: '#',
+    gallery: ['assets/projets/typo-créa/image-7.jpg', 'assets/projets/typo-créa/image-3.jpg', 'assets/projets/typo-créa/image-2.jpg', 'assets/projets/typo-créa/image-6.jpg']
+  },
+  {
+    id: 'affiche-dums',
+    label: 'AFFICHE DUMS',
+    iconImage: 'assets/images/icons/affiche-dums.png',
+    heroImage: 'assets/images/heroes/affiche-dums.png',
+    heroGradient: 'linear-gradient(135deg, #000428, #004e92)',
+    heroEmoji: '#',
+    title: 'Affiche DUMS',
+    category: 'Direction artistique · Print',
+    description: 'Création de l\'affiche du film "Dans un Même Souffle". Conception graphique, illustration et typographie',
+    pdfUrl: '#',
+    figmaUrl: '#',
+    videoUrl: '#',
+    gallery: ['assets/projets/affiche-dums/image-1.jpg']
+  },
+  {
+    id: 'lnh-boutique',
+    label: 'LNH BOUTIQUE',
+    iconImage: 'assets/images/icons/lnh-boutique.png',
+    heroImage: 'assets/images/heroes/lnh-boutique-1.png',
+    heroGradient: 'linear-gradient(135deg, #1f4037, #99f2c8)',
+    heroEmoji: '#',
+    title: 'LNH Boutique',
+    category: 'Direction Artistique · web-design',
+    description: 'Identité visuelle et direction artistique pour la boutique LNH. Branding et UI/UX.',
+    pdfUrl: '#',
+    figmaUrl: 'https://www.figma.com/proto/GT4wr1ZSXGTV62GaGDEyj3/Untitled?node-id=1-3&t=Gc6OZ0YBLUvVuwN3-0&scaling=contain&content-scaling=fixed&starting-point-node-id=1%3A3&page-id=0%3A1',
+    videoUrl: '#',
+    gallery: ['assets/projets/lnh/image-1.jpg', 'assets/projets/lnh/image-2.jpg']
+  },
+  {
+    id: 'nicolas',
+    label: 'NICOLAS',
+    iconImage: 'assets/images/icons/nicolas.png',
+    heroImage: 'assets/images/heroes/nicolas.png',
+    heroGradient: 'linear-gradient(135deg, #373b44, #4286f4)',
+    heroEmoji: '#',
+    title: 'Nicolas',
+    category: 'Direction Artistique · Brand design',
+    description: 'Refonte graphique et direction artistique pour Nicolas. Identité de marque, affichage et communication.',
+    pdfUrl: '#',
+    figmaUrl: '#',
+    videoUrl: '#',
+    gallery: ['assets/projets/nicolas/image-3.jpg', 'assets/projets/nicolas/image-2.jpg', 'assets/projets/nicolas/image-7.jpg', 'assets/projets/nicolas/image-6.jpg']
+  },
+  {
+    id: 'little nightmare',
+    label: 'LITTLE NIGTHMARE (Remake)',
+    iconImage: 'assets/projets/sound-design/little-nightmares-2-chara-2.png',
+    heroImage: 'assets/images/heroes/little-nightmare.png',
+    heroGradient: 'linear-gradient(135deg, #8e0e00, #1f1c18)',
+    heroEmoji: '#',
+    title: 'Little Nightmare II (Remake)',
+    category: 'Direction Artistique · Sound Design',
+    description: 'Remake du sond design du trailer du jeu vidéo Little Nightmares II. Sound design fait 100% sur Reaper',
+    pdfUrl: '#',
+    figmaUrl: '#',
+    videoUrl: 'assets/projets/Sound-Design/vidéo.mov',
+    gallery: ['assets/projets/Sound-Design/image-1.jpg', 'assets/projets/Sound-Design/image-2.jpg']
+  },
+  {
+    id: 'didon',
+    label: 'DIDON',
+    iconImage: 'assets/images/icons/didon.png',
+    heroImage: 'assets/images/heroes/didon.png',
+    heroGradient: 'linear-gradient(135deg, #bdc3c7, #2c3e50)',
+    heroEmoji: '#',
+    title: 'Didon',
+    category: 'Direction Artistique · Brand design',
+    description: 'Identité visuelle et direction artistique pour une marque de bijoux tunisiens. Conception graphique, identité et déclinaisons print.',
+    pdfUrl: 'assets/pdf/didon.pdf',
+    figmaUrl: '#',
+    videoUrl: '#',
+    gallery: ['assets/projets/didon/image-1.jpg', 'assets/projets/didon/image-2.jpg', 'assets/projets/didon/image-3.jpg', 'assets/projets/didon/image-4.jpg']
+  },
+  {
+    id: 'magazine-parure',
+    label: 'MAGAZINE PARURE',
+    iconImage: 'assets/images/icons/parure.png',
+    heroImage: 'assets/images/heroes/parure.png',
+    heroGradient: 'linear-gradient(135deg, #e96c6c, #f5af19)',
+    heroEmoji: '#',
+    title: 'Magazine Mode',
+    category: 'Direction Artistique · Print',
+    description: 'Direction artistique d\'un magazine de mode. Maquette éditoriale, direction photo, sélection typographique et mise en page.',
+    pdfUrl: 'assets/pdf/parure.pdf',
+    figmaUrl: '#',
+    videoUrl: '#',
+    gallery: ['assets/projets/parure/image-1.jpg', 'assets/projets/parure/image-2.jpg', 'assets/projets/parure/image-3.jpg', 'assets/projets/parure/image-4.jpg']
+  },
+];
+
+/* ============================================================
+   📱 DONNÉES DES APPS DU DOCK
+   ============================================================ */
+const appWindows = {
+  ps: {
+    title: 'Photoshop',
+    width: 680, height: 480,
+    desc: 'Retouche image, effets visuels, textures.',
+    cards: [
+      { img: 'assets/images/photoshop/typo.png', name: 'Effets visuels' },
+      { img: 'assets/images/photoshop/affiche-lavenir.png', name: 'Texture' },
+      { img: 'assets/images/photoshop/télésiège.png', name: 'Effets visuels' },
+      { img: 'assets/images/photoshop/3d.jpeg', name: 'Compositing' },
+      { img: 'assets/images/photoshop/fleur.png', name: 'Éclairage' },
+      { img: 'assets/images/photoshop/cover-lofi.jpg', name: 'Color Grading' }
+    ]
+  },
+  ai: {
+    title: 'Illustrator',
+    width: 680, height: 480,
+    desc: 'Créations vectorielles : logotypes, identités visuelles, illustrations et systèmes graphiques.',
+    cards: [
+      { img: 'assets/images/illustrator/double-tap.jpg', name: 'Logo Design' },
+      { img: 'assets/images/illustrator/mobilille.jpg', name: 'Identité Visuelle' },
+      { img: 'assets/images/illustrator/didon.png', name: 'Pictogrammes' },
+      { img: 'assets/images/illustrator/nicolas.jpg', name: 'Lettering' },
+      { img: 'assets/images/illustrator/errance.jpg', name: 'Branding' },
+      { img: 'assets/images/illustrator/data-design.jpg', name: 'Cartographie' }
+    ]
+  },
+  id: {
+    title: 'InDesign',
+    width: 680,
+    height: 480,
+    desc: 'Présentations, éditions, dossiers et supports print.',
+    cards: [
+  {
+    img: 'assets/images/indesign/aiaiai_oklou/page-1.jpg',
+    name: 'WIP',
+    pages: [
+      'WIP',
+    ]
+  },
+  
+]
+  },
+  preview: {
+    title: 'Aperçu — Curriculum Vitæ',
+    width: 700, height: 600,
+    type: 'cv'
+  }
+};
+
+/* ============================================================
+   🕐 HORLOGE
+   ============================================================ */
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('clock').textContent = h + ':' + m;
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+/* ============================================================
+   🗂️ ICÔNE DOSSIER SVG DE SECOURS
+   ➡️ Si ton image ne charge pas, le dossier peut rester vide visuellement.
+   ➡️ Normalement tu utiliseras plutôt defaultFolderIcon.
+   ============================================================ */
+function makeFolderSVG() {
+  return `<svg viewBox="0 0 80 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="fgBack" x1="4" y1="12" x2="76" y2="58" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#4db8ff"/>
+        <stop offset="100%" stop-color="#0a84ff"/>
+      </linearGradient>
+      <linearGradient id="fgFront" x1="4" y1="22" x2="76" y2="58" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#5ac8fa"/>
+        <stop offset="100%" stop-color="#0070f3"/>
+      </linearGradient>
+    </defs>
+    <path d="M4 18 Q4 12 10 12 L32 12 Q36 12 38 16 L42 22 L72 22 Q76 22 76 26 L76 54 Q76 58 72 58 L8 58 Q4 58 4 54 Z" fill="url(#fgBack)"/>
+    <rect x="4" y="22" width="72" height="36" rx="5" fill="url(#fgFront)"/>
+    <rect x="4" y="22" width="72" height="8" rx="5" fill="rgba(255,255,255,0.18)"/>
+  </svg>`;
+}
+
+/* ============================================================
+   📁 CRÉATION DES DOSSIERS SUR LE BUREAU
+   ============================================================ */
+const folderPositions = [
+  { left: '8%',  top: '10%' },
+  { left: '20%', top: '7%'  },
+  { left: '32%', top: '11%' },
+  { left: '44%', top: '7%'  },
+  { left: '56%', top: '10%' },
+  { left: '68%', top: '7%'  },
+  { left: '80%', top: '11%' },
+  { left: '8%',  top: '46%' },
+  { left: '20%', top: '43%' },
+  { left: '32%', top: '47%' },
+  { left: '46%', top: '43%' },
+  { left: '60%', top: '46%' },
+  { left: '74%', top: '43%' }
+];
+
+const foldersArea = document.getElementById('folders-area');
+let selectedFolder = null;
+const openWindows = {};
+let windowZIndex = 200;
+
+projects.forEach(function(proj, i) {
+  const pos = folderPositions[i] || { left: (10 + (i % 7) * 13) + '%', top: (10 + Math.floor(i / 7) * 38) + '%' };
+
+  const el = document.createElement('div');
+  el.className = 'folder';
+  el.style.left = pos.left;
+  el.style.top  = pos.top;
+  el.dataset.originLeft = pos.left;
+  el.dataset.originTop  = pos.top;
+  el.dataset.id = proj.id;
+
+  const iconHTML = proj.iconImage
+    ? '<img class="folder-custom-icon" src="' + proj.iconImage + '" alt="' + proj.label + '">'
+    : makeFolderSVG();
+
+  el.innerHTML =
+    '<div class="folder-icon-wrap">' + iconHTML + '</div>' +
+    '<div class="folder-label">' + proj.label + '</div>';
+
+  el.addEventListener('click', function(e) {
+    e.stopPropagation();
+    selectFolder(el);
+  });
+
+  let lastClick = 0;
+  el.addEventListener('click', function(e) {
+    const now = Date.now();
+    if (now - lastClick < 350) {
+      openProjectWindow(proj.id);
+    }
+    lastClick = now;
+  });
+
+  makeDraggable(el, el);
+  foldersArea.appendChild(el);
+});
+
+document.getElementById('desktop').addEventListener('click', function() {
+  selectFolder(null);
+});
+
+function selectFolder(el) {
+  if (selectedFolder) selectedFolder.classList.remove('selected');
+  selectedFolder = el;
+  if (el) el.classList.add('selected');
+}
+
+/* ============================================================
+   🪟 GESTION DES FENÊTRES
+   ============================================================ */
+function createWindow(id, title, width, height, contentHTML) {
+  if (openWindows[id]) {
+    bringToFront(openWindows[id]);
+    return openWindows[id];
+  }
+
+  const win = document.createElement('div');
+  win.className = 'window';
+  win.style.width  = width + 'px';
+  win.style.height = height + 'px';
+
+  const openCount = Object.keys(openWindows).length;
+  const offset = openCount * 28;
+  const cx = Math.max(20, (window.innerWidth  - width)  / 2 + offset);
+  const cy = Math.max(20, (window.innerHeight - height) / 2 + offset);
+  win.style.left   = cx + 'px';
+  win.style.top    = cy + 'px';
+  win.style.zIndex = ++windowZIndex;
+
+  win.innerHTML =
+    '<div class="window-titlebar">' +
+      '<div class="window-controls">' +
+        '<button class="wbtn wbtn-close"  onclick="closeWindow(\'' + id + '\')"></button>' +
+        '<button class="wbtn wbtn-min" style="cursor:default;opacity:0.75;" title="Non disponible"></button>' +
+        '<button class="wbtn wbtn-max"    onclick="toggleMaximize(\'' + id + '\')"></button>' +
+      '</div>' +
+      '<div class="window-title">' + title + '</div>' +
+    '</div>' +
+    '<div class="window-body">' + contentHTML + '</div>';
+
+  document.body.appendChild(win);
+  openWindows[id] = win;
+
+  const titlebar = win.querySelector('.window-titlebar');
+  makeDraggable(win, titlebar);
+  win.addEventListener('mousedown', function() {
+  // Si la fenêtre est en plein écran, ne pas changer son z-index
+  if (!maximizedState[id]) {
+    bringToFront(win);
+  }
+});
+
+  const dockMap = { ps: 'dock-ps', ai: 'dock-ai', id: 'dock-id', preview: 'dock-preview', trash: 'trash-btn' };
+  const dockEl = document.getElementById(dockMap[id] || 'dock-' + id);
+  if (dockEl) dockEl.classList.add('active');
+
+  return win;
+}
+
+function bringToFront(win) {
+  // Ne jamais descendre en dessous du dock si la fenêtre est maximisée
+  const newZ = ++windowZIndex;
+  win.style.zIndex = newZ;
+}
+
+function closeWindow(id) {
+  const win = openWindows[id];
+  if (!win) return;
+
+  win.style.transition = 'opacity 0.18s, transform 0.18s';
+  win.style.opacity = '0';
+  win.style.transform = 'scale(0.92)';
+
+  setTimeout(function() {
+    win.remove();
+    delete openWindows[id];
+    const dockMap = { ps: 'dock-ps', ai: 'dock-ai', id: 'dock-id', preview: 'dock-preview', trash: 'trash-btn' };
+    const dockEl = document.getElementById(dockMap[id] || 'dock-' + id);
+    if (dockEl) dockEl.classList.remove('active');
+  }, 180);
+}
+
+function minimizeWindow(id) {
+  const win = openWindows[id];
+  if (!win) return;
+  win.style.transition = 'opacity 0.3s, transform 0.3s';
+  win.style.opacity = '0';
+  win.style.transform = 'scale(0.6) translateY(60px)';
+  setTimeout(function() {
+    win.style.display = 'none';
+  }, 300);
+}
+
+const maximizedState = {};
+function toggleMaximize(id) {
+  const win = openWindows[id];
+  if (!win) return;
+  if (maximizedState[id]) {
+    const s = maximizedState[id];
+    win.style.left         = s.left;
+    win.style.top          = s.top;
+    win.style.width        = s.width;
+    win.style.height       = s.height;
+    win.style.borderRadius = '';
+    windowZIndex           = 200;
+    win.style.zIndex       = ++windowZIndex;
+    delete maximizedState[id];
+
+    // Remettre le dock au premier plan
+    document.getElementById('dock').style.zIndex = '9000';
+  } else {
+    maximizedState[id] = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
+    win.style.left         = '0px';
+    win.style.top          = '0px';
+    win.style.width        = '100vw';
+    win.style.height       = '100vh';
+    win.style.borderRadius = '0';
+    windowZIndex           = 9400;
+    win.style.zIndex       = 9500;
+  }
+  setTimeout(function() {
+  if (appWindows[id] && appWindows[id].cards) fanRender(id);
+}, 80);
+}
+
+/* ============================================================
+   📂 OUVRIR FENÊTRE PROJET
+   ============================================================ */
+function openProjectWindow(id) {
+  const proj = projects.find(function(p) { return p.id === id; });
+  if (!proj) return;
+
+  const heroStyle = proj.heroImage
+    ? 'background-image:url("' + proj.heroImage + '"); background-size:cover; background-position:center; background-repeat:no-repeat;'
+    : 'background:' + proj.heroGradient + ';';
+
+  let galleryHTML = '';
+  if (proj.gallery && proj.gallery.length) {
+    const items = proj.gallery.map(function(src, i) {
+    const isLandscapeA3 = proj.gallery.length === 1;
+    const itemStyle = isLandscapeA3
+    ? 'grid-column: 1 / -1; aspect-ratio: 297 / 420;'
+    : '';
+  if (src) {
+    return '<div class="gallery-item" style="' + itemStyle + '"><img src="' + src + '" alt="Visuel ' + (i+1) + '" loading="lazy"></div>';
+  }
+  return '<div class="gallery-item" style="' + itemStyle + 'background:' + proj.heroGradient + ';opacity:0.55;">'
+       + '<span style="color:rgba(255,255,255,0.45);font-size:11px;">Image ' + (i+1) + '</span></div>';
+}).join('');
+galleryHTML = '<div class="project-gallery">' + items + '</div>';
+  }
+
+  const btns = [];
+  if (proj.pdfUrl && proj.pdfUrl !== '#')
+    btns.push('<a class="btn-action btn-primary" href="' + proj.pdfUrl + '" target="_blank">📄 Voir PDF</a>');
+  if (proj.figmaUrl && proj.figmaUrl !== '#')
+    btns.push('<a class="btn-action btn-primary" href="' + proj.figmaUrl + '" target="_blank">🔗 Voir Figma</a>');
+  if (proj.videoUrl && proj.videoUrl !== '#')
+    btns.push('<a class="btn-action btn-primary" href="' + proj.videoUrl + '" target="_blank">▶ Voir vidéo</a>');
+
+  const heroHTML = proj.heroImage
+    ? '<img class="project-hero" src="' + proj.heroImage + '" alt="' + proj.title + '">'
+    : '<div class="project-hero-placeholder" style="background:' + proj.heroGradient + ';">' +
+      '<span style="font-size:52px">' + proj.heroEmoji + '</span>' +
+    '</div>';
+
+  const content =
+  heroHTML +
+    '<div class="project-content">' +
+      '<div class="project-category">' + proj.category + '</div>' +
+      '<div class="project-title">'    + proj.title    + '</div>' +
+      '<div class="project-desc">'     + proj.description + '</div>' +
+      '<div class="project-actions">'  + btns.join('') + '</div>' +
+      galleryHTML +
+    '</div>';
+
+  createWindow(id, proj.title, 620, 580, content);
+}
+
+/* ============================================================
+   🖥️ OUVRIR FENÊTRES APP
+   ============================================================ */
+function openAppWindow(appId) {
+  const app = appWindows[appId];
+  if (!app) return;
+
+  let content = '';
+
+  if (app.type === 'cv') {
+    content =
+      '<div style="padding:0;height:100%;display:flex;flex-direction:column;">' +
+        '<iframe src="assets/pdf/cv-baptiste-rousset.pdf" style="flex:1;border:none;width:100%;min-height:500px;" title="CV"></iframe>' +
+      '</div>';
+  } else {
+    const total = app.cards.length;
+
+    const cardItems = app.cards.map(function(c, i) {
+      let inner = '';
+
+if (c.pages && c.pages.length) {
+  inner =
+    '<div class="fan-scroll-card" onscroll="hideScrollHint(this)">' +
+      c.pages.map(function(src, pageIndex) {
+        return '<div class="fan-scroll-page">' +
+          '<img src="' + src + '" alt="' + c.name + ' — page ' + (pageIndex + 1) + '" loading="lazy">' +
+        '</div>';
+      }).join('') +
+    '</div>' +
+    '<div class="scroll-hint">SCROLL ↓</div>';
+} else if (c.img) {
+  inner = '<img src="' + c.img + '" alt="' + c.name + '" loading="lazy">';
+} else {
+  inner = '<div class="fan-card-placeholder"><span>' + c.emoji + '</span><span>' + c.name + '</span></div>';
+}
+      return '<div class="fan-card ' + (c.pages && c.pages.length ? 'has-scroll' : '') + '" id="fancard-' + appId + '-' + i + '" onclick="fanClick(\'' + appId + '\',' + i + ')">' +
+               inner +
+               '<div class="fan-label">' +
+                 '<div class="fan-label-name">' + c.name + '</div>' +
+                 '<div class="fan-label-sub">' + (app.desc_short || app.title) + '</div>' +
+               '</div>' +
+             '</div>';
+    }).join('');
+
+    const dots = app.cards.map(function(c, i) {
+      return '<div class="fan-dot" onclick="fanGoTo(\'' + appId + '\',' + i + ')"></div>';
+    }).join('');
+
+    content =
+      '<div class="fan-wrap" id="fan-' + appId + '">' +
+        '<div class="fan-stage" id="fanstage-' + appId + '">' +
+          '<div class="fan-track">' + cardItems + '</div>' +
+          '</div>' +
+        '<div class="fan-nav">' +
+          '<button class="fan-btn" onclick="fanPrev(\'' + appId + '\')">‹</button>' +
+          '<div class="fan-dots" id="fandots-' + appId + '">' + dots + '</div>' +
+          '<span class="fan-counter" id="fancounter-' + appId + '">1 / ' + total + '</span>' +
+          '<button class="fan-btn" onclick="fanNext(\'' + appId + '\')">›</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  createWindow(appId, app.title, app.width, app.height, content);
+
+  // Initialiser l'éventail après insertion dans le DOM
+  if (app.cards) {
+    setTimeout(function() { fanInit(appId); }, 30);
+  }
+}
+
+/* ============================================================
+   🗑️ CORBEILLE
+   ============================================================ */
+const trashedItems = [];
+
+function openTrashWindow() {
+  if (openWindows['trash']) {
+    closeWindow('trash');
+    setTimeout(_buildTrashWindow, 200);
+  } else {
+    _buildTrashWindow();
+  }
+}
+
+function _buildTrashWindow() {
+  let itemsHTML = '';
+  if (trashedItems.length === 0) {
+    itemsHTML = '<div class="trash-empty-msg">La corbeille est vide 🎉</div>';
+  } else {
+    itemsHTML = trashedItems.map(function(item) {
+      return '<div class="trash-item"><span>📁</span><span>' + item.label + '</span></div>';
+    }).join('');
+  }
+
+  const content =
+    '<div class="trash-window-body">' +
+      '<h3>Corbeille</h3>' +
+      '<p class="trash-sub">' + trashedItems.length + ' élément' + (trashedItems.length > 1 ? 's' : '') + ' dans la corbeille</p>' +
+      '<div class="trash-items-list">' + itemsHTML + '</div>' +
+      (trashedItems.length > 0 ? '<button class="btn-restore" onclick="restoreAll()">↩ Restaurer tous les fichiers</button>' : '') +
+    '</div>';
+
+  createWindow('trash', 'Corbeille', 400, 380, content);
+}
+
+function trashFolder(folderEl) {
+  const id = folderEl.dataset.id;
+  const proj = projects.find(function(p) { return p.id === id; });
+  if (!proj) return;
+
+  folderEl.style.transition = 'all 0.3s cubic-bezier(.4,0,.2,1)';
+  folderEl.style.transform  = 'scale(0.4)';
+  folderEl.style.opacity    = '0';
+
+  setTimeout(function() {
+    folderEl.style.display = 'none';
+    trashedItems.push({ id: proj.id, label: proj.label, el: folderEl });
+    updateTrashIcon();
+  }, 300);
+}
+
+function restoreAll() {
+  trashedItems.forEach(function(item) {
+    item.el.style.display    = '';
+    // Remettre à la position d'origine
+    item.el.style.left = item.el.dataset.originLeft;
+    item.el.style.top  = item.el.dataset.originTop;
+    item.el.style.transition = 'all 0.35s cubic-bezier(.34,1.56,.64,1)';
+    item.el.style.transform  = 'scale(1)';
+    item.el.style.opacity    = '1';
+  });
+  trashedItems.length = 0;
+  updateTrashIcon();
+  closeWindow('trash');
+}
+
+function updateTrashIcon() {
+  const img = document.getElementById('trash-img');
+  if (!img) return;
+  img.src = trashedItems.length > 0 ? trashFullIcon : trashEmptyIcon;
+}
+
+/* ============================================================
+   🖱️ DRAG & DROP
+   ============================================================ */
+function makeDraggable(moveTarget, handle) {
+  let startX, startY, startL, startT, dragging = false, moved = false;
+
+  handle.addEventListener('mousedown', function(e) {
+    if (e.target.classList.contains('wbtn')) return;
+    if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
+    e.preventDefault();
+
+    dragging = true;
+    moved    = false;
+    const rect = moveTarget.getBoundingClientRect();
+    startX = e.clientX;
+    startY = e.clientY;
+    startL = rect.left;
+    startT = rect.top;
+    moveTarget.style.transition = 'none';
+  });
+
+  document.addEventListener('mousemove', function(e) {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+
+    const newL = Math.max(0, Math.min(startL + dx, window.innerWidth  - 60));
+    const newT = Math.max(0, Math.min(startT + dy, window.innerHeight - 40));
+    moveTarget.style.left = newL + 'px';
+    moveTarget.style.top  = newT + 'px';
+
+    if (moveTarget.classList.contains('folder')) {
+      const trashEl   = document.getElementById('trash-btn');
+      const trashRect = trashEl.getBoundingClientRect();
+      const over = e.clientX > trashRect.left && e.clientX < trashRect.right
+                && e.clientY > trashRect.top  && e.clientY < trashRect.bottom;
+      document.getElementById('dock').classList.toggle('trash-hover', over);
+    }
+  });
+
+  document.addEventListener('mouseup', function(e) {
+    if (!dragging) return;
+    dragging = false;
+
+    if (moved && moveTarget.classList.contains('folder')) {
+      const trashEl   = document.getElementById('trash-btn');
+      const trashRect = trashEl.getBoundingClientRect();
+      const over = e.clientX > trashRect.left && e.clientX < trashRect.right
+                && e.clientY > trashRect.top  && e.clientY < trashRect.bottom;
+      if (over) trashFolder(moveTarget);
+      document.getElementById('dock').classList.remove('trash-hover');
+    }
+
+    moveTarget.style.transition = '';
+  });
+}
+
+/* ============================================================
+   🎴 CARROUSEL PLAT
+   ============================================================ */
+const fanState = {};
+
+function fanRender(appId) {
+  const app   = appWindows[appId];
+  const state = fanState[appId];
+  const total = app.cards.length;
+  const stage = document.getElementById('fanstage-' + appId);
+  if (!stage) return;
+
+  const stageW = stage.offsetWidth  || 640;
+  const stageH = stage.offsetHeight || 380;
+
+  // Taille max de la carte — s'adapte au stage
+  const maxW = stageW - 40;
+  const maxH = stageH - 60;
+
+  for (let i = 0; i < total; i++) {
+    const card = document.getElementById('fancard-' + appId + '-' + i);
+    if (!card) continue;
+
+    // Offset circulaire
+    let offset = i - state.current;
+    if (offset >  total / 2) offset -= total;
+    if (offset < -total / 2) offset += total;
+
+    const isActive  = offset === 0;
+    const isAdjacent = Math.abs(offset) === 1;
+    const visible   = Math.abs(offset) <= 1;
+
+    // La carte active est centrée et prend toute la place disponible
+    // Les cartes adjacentes sont juste cachées (on ne les voit pas)
+    const x       = offset * (stageW + 20); // décalage hors champ
+    const opacity = isActive ? 1 : 0;
+
+    card.style.width         = maxW + 'px';
+    card.style.height        = maxH + 'px';
+    card.style.left          = '50%';
+    card.style.top           = '50%';
+    card.style.transform     = 'translate(-50%, -50%) translateX(' + x + 'px)';
+    card.style.opacity       = opacity;
+    card.style.zIndex        = isActive ? 10 : 1;
+    card.style.filter        = 'none';
+    card.style.boxShadow     = 'none';
+    card.style.pointerEvents = isActive ? 'auto' : 'none';
+
+    // L'image s'adapte au format du visuel
+    const scrollCard = card.querySelector('.fan-scroll-card');
+    const img = card.querySelector('img');
+
+    if (scrollCard) {
+  scrollCard.style.width = maxW + 'px';
+  scrollCard.style.height = maxH + 'px';
+} else if (img) {
+  img.style.maxWidth  = maxW + 'px';
+  img.style.maxHeight = maxH + 'px';
+  img.style.width     = 'auto';
+  img.style.height    = 'auto';
+  img.style.borderRadius = '8px';
+  img.style.boxShadow = '0 8px 32px rgba(0,0,0,0.14)';
+}
+
+    if (isActive) {
+      card.classList.add('is-active');
+    } else {
+      card.classList.remove('is-active');
+    }if (isActive) {
+  const scrollCard = card.querySelector('.fan-scroll-card');
+  if (scrollCard && !scrollCard.dataset.wasActive) {
+    scrollCard.scrollTop = 0;
+    scrollCard.dataset.wasActive = 'true';
+  }
+} else {
+  const scrollCard = card.querySelector('.fan-scroll-card');
+  if (scrollCard) {
+    scrollCard.dataset.wasActive = '';
+  }
+}
+
+  }
+
+  // Dots
+  const dotsEl = document.getElementById('fandots-' + appId);
+  if (dotsEl) {
+    Array.from(dotsEl.children).forEach(function(dot, i) {
+      dot.classList.toggle('active', i === state.current);
+    });
+  }
+
+  // Compteur
+  const counter = document.getElementById('fancounter-' + appId);
+  if (counter) {
+    const cur = String(state.current + 1).padStart(2, '0');
+    const tot = String(total).padStart(2, '0');
+    counter.textContent = cur + ' / ' + tot;
+  }
+}
+
+function fanGoTo(appId, index) {
+  const total = appWindows[appId].cards.length;
+  if (!fanState[appId]) fanState[appId] = { current: 0 };
+  fanState[appId].current = ((index % total) + total) % total;
+  fanRender(appId);
+}
+
+function fanNext(appId) {
+  if (!fanState[appId]) fanState[appId] = { current: 0 };
+  fanGoTo(appId, fanState[appId].current + 1);
+}
+
+function fanPrev(appId) {
+  if (!fanState[appId]) fanState[appId] = { current: 0 };
+  fanGoTo(appId, fanState[appId].current - 1);
+}
+
+function fanClick(appId, index) {
+  if (!fanState[appId]) fanState[appId] = { current: 0 };
+
+  if (fanState[appId].current !== index) {
+    fanGoTo(appId, index);
+  }
+}
+
+
+function openIndesignViewer(appId, index) {
+  const app = appWindows[appId];
+  const card = app.cards[index];
+
+  if (!card.pages || !card.pages.length) return;
+
+  const pagesHTML = card.pages.map(function(src, i) {
+    return (
+      '<section class="indesign-page">' +
+        '<img src="' + src + '" alt="' + card.name + ' — page ' + (i + 1) + '" loading="lazy">' +
+      '</section>'
+    );
+  }).join('');
+
+  const viewerId = appId + '-viewer-' + index;
+
+  const content =
+    '<div class="indesign-viewer" onscroll="hideScrollHint(this)">' +
+      pagesHTML +
+      '<div class="scroll-hint">SCROLL ↓</div>' +
+    '</div>';
+
+  createWindow(viewerId, card.name, 760, 620, content);
+}
+
+function hideScrollHint(viewer) {
+  const hint = viewer.querySelector('.scroll-hint');
+  if (hint) hint.classList.add('hidden');
+}
+
+function fanInit(appId) {
+  if (!fanState[appId]) fanState[appId] = { current: 0 };
+
+  fanRender(appId);
+
+  setTimeout(function() {
+    const cards = document.querySelectorAll('[id^="fancard-' + appId + '-"]');
+    cards.forEach(function(card) {
+      card.style.transition =
+        'transform 0.45s cubic-bezier(0.25, 1, 0.3, 1), ' +
+        'opacity 0.45s cubic-bezier(0.25, 1, 0.3, 1)';
+    });
+  }, 50);
+}
+
+/* ============================================================
+   ⌨️ ESCAPE — ferme la fenêtre au premier plan
+   ============================================================ */
+document.addEventListener('keydown', function(e) {
+  if (e.key !== 'Escape') return;
+  let topId = null, topZ = 0;
+  Object.keys(openWindows).forEach(function(id) {
+    const win = openWindows[id];
+    const z = parseInt(win.style.zIndex || 0);
+    if (z > topZ && win.style.display !== 'none') { topZ = z; topId = id; }
+  });
+  if (topId) closeWindow(topId);
+});
+</script>
+</body>
+</html>
